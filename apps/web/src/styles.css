@@ -279,3 +279,320 @@ main#contenido > * {
 .bo-tooltip::before {
   display: none;
 }
+
+/* ─── Enjambre de la portada (site/Swarm.tsx) ─────────────────────────
+   Hero: cuatro agentes dibujan cada bloque arrastrando de una esquina a la
+   opuesta (cada uno desde una esquina distinta), como en un editor de diseño.
+   Solo CSS: arranca con el primer pintado del HTML prerenderizado. fill
+   «backwards»: si la animación no corre, todo se ve normal. ~3,5 s en total. */
+.sw-stage {
+  overflow-x: clip;
+}
+.sw-ventas { --c: var(--color-wa); --t: var(--color-ink); }
+.sw-cobros { --c: var(--color-ok); --t: var(--color-bone); }
+.sw-atencion { --c: var(--color-info); --t: var(--color-bone); }
+.sw-citas { --c: var(--color-warn); --t: var(--color-bone); }
+
+/* Esquina de inicio y de fin de cada arrastre */
+.sw-piece.sw-ventas { --d: 0s; --x0: 0%; --y0: 0%; --x1: 100%; --y1: 100%; --clip0: inset(-12px 100% 100% -12px); --tf0: 0 0; --tf1: calc(-100% - 22px) 0; --sx: -42vw; --sy: -8vh; --ex: 6vw; --ey: 8vh; }
+.sw-piece.sw-cobros { --d: 0.25s; --x0: 100%; --y0: 100%; --x1: 0%; --y1: 0%; --clip0: inset(100% -12px -12px 100%); --tf0: calc(-100% - 22px) 0; --tf1: 0 0; --sx: 30vw; --sy: 30vh; --ex: -6vw; --ey: -8vh; }
+.sw-piece.sw-atencion { --d: 0.5s; --x0: 100%; --y0: 0%; --x1: 0%; --y1: 100%; --clip0: inset(-12px -12px 100% 100%); --tf0: calc(-100% - 22px) 0; --tf1: 0 0; --sx: 34vw; --sy: -20vh; --ex: -8vw; --ey: 10vh; }
+.sw-piece.sw-citas { --d: 0.8s; --x0: 0%; --y0: 100%; --x1: 100%; --y1: 0%; --clip0: inset(100% 100% -12px -12px); --tf0: 0 0; --tf1: calc(-100% - 22px) 0; --sx: -20vw; --sy: 40vh; --ex: 8vw; --ey: -6vh; }
+
+.sw-piece {
+  position: relative;
+}
+/* Rectángulo de selección con tiradores: crece con el arrastre */
+.sw-piece::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: 10;
+  pointer-events: none;
+  border: 1.5px solid var(--c);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 7px 7px no-repeat;
+  opacity: 0;
+  animation: sw-sel 1.6s cubic-bezier(0.45, 0, 0.25, 1) var(--d) backwards;
+}
+/* Medidas del bloque (las pone Swarm.tsx al cargar) */
+.sw-piece[data-size]::after {
+  content: attr(data-size);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--c);
+  color: var(--t);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  animation: sw-badge 1.6s linear var(--d) backwards;
+}
+.sw-fill {
+  animation: sw-fill 1.6s cubic-bezier(0.45, 0, 0.25, 1) var(--d) backwards;
+}
+.sw-cursor {
+  position: absolute;
+  top: var(--y0);
+  left: var(--x0);
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  animation: sw-cursor 1.6s cubic-bezier(0.45, 0, 0.25, 1) var(--d) backwards;
+  will-change: transform, left, top;
+}
+.sw-cursor svg,
+.bld-cursor svg {
+  filter: drop-shadow(1px 2px 0 rgba(26, 26, 26, 0.35));
+}
+.sw-cursor svg {
+  animation: sw-click 1.6s ease-out var(--d) backwards;
+}
+.sw-tag {
+  margin-top: 14px;
+  white-space: nowrap;
+  border: 2px solid var(--color-ink);
+  background: var(--c);
+  color: var(--t);
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 0 rgba(26, 26, 26, 0.9);
+}
+.sw-cursor .sw-tag {
+  /* Del lado que no se sale de la pantalla */
+  animation: sw-tag-flip 1.6s ease-in-out var(--d) backwards;
+}
+@keyframes sw-tag-flip {
+  0%, 45% { translate: var(--tf0); }
+  60%, 100% { translate: var(--tf1); }
+}
+@keyframes sw-cursor {
+  0% { left: var(--x0); top: var(--y0); translate: var(--sx) var(--sy); opacity: 0; }
+  10% { opacity: 1; }
+  36% { left: var(--x0); top: var(--y0); translate: 0 0; }
+  42% { left: var(--x0); top: var(--y0); }
+  82% { left: var(--x1); top: var(--y1); translate: 0 0; opacity: 1; }
+  100% { left: var(--x1); top: var(--y1); translate: var(--ex) var(--ey); opacity: 0; }
+}
+@keyframes sw-click {
+  0%, 36% { scale: 1; }
+  40%, 80% { scale: 0.84; }
+  84%, 100% { scale: 1; }
+}
+@keyframes sw-fill {
+  0%, 42% { clip-path: var(--clip0); opacity: 0.15; }
+  44% { opacity: 1; }
+  82%, 100% { clip-path: inset(-12px -12px -12px -12px); opacity: 1; }
+}
+@keyframes sw-sel {
+  0%, 40% { clip-path: var(--clip0); opacity: 0; }
+  42% { opacity: 1; }
+  82% { clip-path: inset(-12px -12px -12px -12px); opacity: 1; }
+  100% { clip-path: inset(-12px -12px -12px -12px); opacity: 0; }
+}
+@keyframes sw-badge {
+  0%, 42% { opacity: 0; }
+  46%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* La línea de arriba se «escribe»; lo demás aparece cuando el agente termina */
+.sw-type {
+  animation: sw-type 0.75s steps(28) 0.1s backwards;
+}
+@keyframes sw-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.sw-pop {
+  animation: sw-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--pd, 1.3s) backwards;
+}
+@keyframes sw-pop {
+  from { opacity: 0; translate: 0 8px; scale: 0.96; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.sw-stamp {
+  animation: sw-stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5) var(--pd, 2.4s) backwards;
+}
+@keyframes sw-stamp {
+  from { opacity: 0; scale: 1.6; rotate: -6deg; }
+  to { opacity: 1; scale: 1; rotate: 0deg; }
+}
+
+/* Aviso abajo a la izquierda */
+.sw-status {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: grid;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  animation: sw-status 4.6s ease-out 0.15s both;
+}
+.sw-status > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bone);
+  padding: 6px 10px;
+  box-shadow: 3px 3px 0 0 rgba(31, 122, 61, 0.9);
+}
+.sw-status-work { animation: sw-out 0.25s linear 3.1s both; }
+.sw-status-done { background: var(--color-paper) !important; color: var(--color-ink) !important; animation: sw-in 0.25s linear 3.1s both; }
+.sw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-wa);
+  animation: bo-pulse-dot 0.8s ease-in-out infinite alternate;
+}
+@keyframes bo-pulse-dot { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes sw-status {
+  0% { opacity: 0; translate: 0 8px; }
+  6%, 88% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 8px; visibility: hidden; }
+}
+@keyframes sw-out { to { opacity: 0; } }
+@keyframes sw-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ─── Construcción al bajar (useScrollBuild en site/Swarm.tsx) ─── */
+.bld-wait {
+  opacity: 0;
+}
+/* Si ningún agente llegó a tiempo: aparece solo */
+.bld-in {
+  animation: sw-in 0.5s ease-out backwards;
+}
+.bld-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 25;
+}
+.bld-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  will-change: transform;
+  transition: opacity 0.4s;
+}
+.bld-cursor svg {
+  transition: scale 0.12s;
+}
+.bld-cursor .bld-ibeam {
+  display: none;
+  margin: -12px 0 0 -6px;
+}
+.bld-cursor.bld-text .bld-arrow {
+  display: none;
+}
+.bld-cursor.bld-text .bld-ibeam {
+  display: block;
+}
+.bld-cursor.bld-press svg {
+  scale: 0.82;
+}
+.bld-cursor .sw-tag {
+  transition: translate 0.3s ease-in-out;
+}
+.bld-cursor.bld-flip .sw-tag {
+  translate: calc(-100% - 22px) 0;
+}
+.bld-cursor.bld-hide {
+  opacity: 0;
+}
+/* Rectángulo de selección con tiradores y medidas */
+.bld-sel {
+  position: absolute;
+  border: 1.5px solid var(--c);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 7px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 7px 7px no-repeat,
+    color-mix(in srgb, var(--c) 7%, transparent);
+  transition: opacity 0.4s;
+}
+.bld-sel.bld-fade {
+  opacity: 0;
+}
+.bld-size {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  background: var(--c);
+  color: var(--t);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Guía de alineación */
+.bld-guide {
+  position: absolute;
+  background: #e5484d;
+  opacity: 0.85;
+  transition: opacity 0.5s;
+}
+.bld-guide.bld-fade {
+  opacity: 0;
+}
+/* Al terminar un contenedor, su contenido se acomoda */
+.bld-kids > * {
+  animation: sw-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+}
+.bld-kids > :nth-child(2) { animation-delay: 0.07s; }
+.bld-kids > :nth-child(3) { animation-delay: 0.14s; }
+.bld-kids > :nth-child(4) { animation-delay: 0.21s; }
+.bld-kids > :nth-child(n + 5) { animation-delay: 0.28s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-piece::before,
+  .sw-piece::after,
+  .sw-cursor,
+  .bld-layer,
+  .sw-status {
+    display: none;
+  }
+  .sw-fill,
+  .sw-tag,
+  .sw-type,
+  .sw-pop,
+  .sw-stamp,
+  .bld-in,
+  .bld-kids > * {
+    animation: none;
+  }
+}

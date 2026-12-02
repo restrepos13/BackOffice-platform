@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BarChart3, Bell, Building2, CalendarCheck, Check, Clock, FileText, Gift, MessageCircle, Palette, Repeat, ShoppingBag, Sparkles, Truck, UserRound, Wallet } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { HOME, HOME_FAQ, SECTORS } from './site/content';
 import { SavingsCalculator } from './site/SavingsCalculator';
 import { CtaBand, FaqList, SectionTitle, SiteLayout } from './site/SiteChrome';
 import { useSeo } from './site/seo';
+import { SwarmPiece, SwarmStatus, useScrollBuild, useSwarm } from './site/Swarm';
 
 export interface PublicPlans {
   plans: Array<{ name: string; tier: string | null; maxLines: number; priceSelf: number; priceManaged: number; includedMetaUsd: number; highlight: boolean; features: string[] }>;
@@ -78,7 +79,7 @@ const STATUS = [
 ];
 
 /** Conversación de ejemplo del hero (texto, no imagen: se ve apenas llega el HTML). */
-function ChatMock() {
+function ChatMock({ swarm = false }: { swarm?: boolean }) {
   const msgs: Array<{ me?: boolean; text: string; tag?: string }> = [
     { text: 'Hola, ¿tienen domicilio a Laureles? ¿Cuánto vale la hamburguesa doble?' },
     { me: true, text: 'Hola. Sí, llegamos a Laureles en 35 a 45 minutos. La doble cuesta $28.000 y el domicilio $5.000. ¿Te la preparo?' },
@@ -96,10 +97,14 @@ function ChatMock() {
           </div>
         </div>
         <div className="space-y-2.5 bg-bone-2 p-4">
-          {msgs.map((m) => (
-            <div key={m.text} className={`flex flex-col ${m.me ? 'items-end' : 'items-start'}`}>
+          {msgs.map((m, i) => (
+            <div
+              key={m.text}
+              className={`flex flex-col ${m.me ? 'items-end' : 'items-start'} ${swarm ? 'sw-pop' : ''}`}
+              style={swarm ? ({ '--pd': `${1.55 + i * 0.36}s` } as CSSProperties) : undefined}
+            >
               <p className={`max-w-[85%] border-2 border-ink px-3 py-2 text-[13px] leading-snug ${m.me ? 'bg-ok-soft' : 'bg-paper'}`}>{m.text}</p>
-              {m.tag && <span className="mt-1.5 inline-flex items-center gap-1 bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-bone"><Check size={11} /> {m.tag}</span>}
+              {m.tag && <span style={swarm ? ({ '--pd': '2.95s' } as CSSProperties) : undefined} className={`${swarm ? 'sw-stamp ' : ''}mt-1.5 inline-flex items-center gap-1 bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-bone`}><Check size={11} /> {m.tag}</span>}
             </div>
           ))}
         </div>
@@ -189,6 +194,9 @@ function PlansSection() {
 
 export default function Landing() {
   useSeo(HOME);
+  const swarm = useSwarm();
+  // Al bajar, los agentes van armando el resto de la página
+  useScrollBuild(swarm);
   const { hash } = useLocation();
   // Los enlaces /#planes y /#sectores del menú llegan con el ancla: bajar hasta ella
   useEffect(() => {
@@ -198,37 +206,51 @@ export default function Landing() {
 
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 md:px-6 md:pt-16 lg:grid-cols-[1.35fr_1fr]">
+      {/* Hero (al abrir la página, cuatro agentes lo arman: site/Swarm.tsx) */}
+      <div className={swarm ? 'sw-stage' : undefined}>
+      <section className="sw-hero mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 md:px-6 md:pt-16 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <p className="kicker mb-4">Automatización de procesos con WhatsApp e IA · Colombia</p>
-          <h1 className="display text-[clamp(2.6rem,7.4vw,5.6rem)] leading-[0.92]">
-            Automatiza tu WhatsApp
-            <br />y tu negocio,{' '}
-            <span className="serif-accent text-[0.8em] normal-case">y deja de perder tiempo y dinero.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink-2">
-            BackOffice responde a tus clientes por WhatsApp con un asistente de IA supervisado por tu equipo, y convierte cada conversación en un proceso ordenado: pedidos, citas, cobros, seguimientos y reportes en un solo panel.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/registro"
-              className="inline-flex items-center gap-2 bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-bone shadow-[6px_6px_0_0_rgba(31,122,61,0.9)] transition-transform hover:-translate-y-0.5"
-            >
-              <Sparkles size={16} /> Crea tu cuenta
-            </Link>
-            <a href="#ahorro" className="inline-flex items-center gap-2 border-2 border-ink bg-paper px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] hover:bg-bone-2">
-              Calcula tu ahorro <ArrowRight size={16} />
-            </a>
-          </div>
+          <p className={`kicker mb-4 ${swarm ? 'sw-type' : ''}`}>Automatización de procesos con WhatsApp e IA · Colombia</p>
+          <SwarmPiece on={swarm} agent="ventas">
+            <h1 className="display text-[clamp(2.6rem,7.4vw,5.6rem)] leading-[0.92]">
+              Automatiza tu WhatsApp
+              <br />y tu negocio,{' '}
+              <span className="serif-accent text-[0.8em] normal-case">y deja de perder tiempo y dinero.</span>
+            </h1>
+          </SwarmPiece>
+          <SwarmPiece on={swarm} agent="atencion" className="mt-6 max-w-xl">
+            <p className={`${swarm ? '' : 'mt-6 '}max-w-xl text-lg text-ink-2`}>
+              BackOffice responde a tus clientes por WhatsApp con un asistente de IA supervisado por tu equipo, y convierte cada conversación en un proceso ordenado: pedidos, citas, cobros, seguimientos y reportes en un solo panel.
+            </p>
+          </SwarmPiece>
+          <SwarmPiece on={swarm} agent="citas" className="mt-8 w-fit max-w-full">
+            <div className={`${swarm ? '' : 'mt-8 '}flex flex-wrap gap-3`}>
+              <Link
+                to="/registro"
+                className="inline-flex items-center gap-2 bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-bone shadow-[6px_6px_0_0_rgba(31,122,61,0.9)] transition-transform hover:-translate-y-0.5"
+              >
+                <Sparkles size={16} /> Crea tu cuenta
+              </Link>
+              <a href="#ahorro" className="inline-flex items-center gap-2 border-2 border-ink bg-paper px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] hover:bg-bone-2">
+                Calcula tu ahorro <ArrowRight size={16} />
+              </a>
+            </div>
+          </SwarmPiece>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-3">
-            <li className="flex items-center gap-1.5"><Check size={13} className="text-ok" /> Sin tarjeta para empezar</li>
-            <li className="flex items-center gap-1.5"><Check size={13} className="text-ok" /> WhatsApp oficial de Meta</li>
-            <li className="flex items-center gap-1.5"><Check size={13} className="text-ok" /> Una persona siempre puede tomar el control</li>
+            {['Sin tarjeta para empezar', 'WhatsApp oficial de Meta', 'Una persona siempre puede tomar el control'].map((t, i) => (
+              <li key={t} className={`flex items-center gap-1.5 ${swarm ? 'sw-pop' : ''}`} style={swarm ? ({ '--pd': `${1.9 + i * 0.15}s` } as CSSProperties) : undefined}>
+                <Check size={13} className="text-ok" /> {t}
+              </li>
+            ))}
           </ul>
         </div>
-        <ChatMock />
+        <SwarmPiece on={swarm} agent="cobros" className="mx-auto w-full max-w-sm">
+          <ChatMock swarm={swarm} />
+        </SwarmPiece>
       </section>
+      {/* Dentro del contenedor: los hijos directos de <main> no se animan (styles.css) */}
+      <SwarmStatus on={swarm} />
+      </div>
 
       {/* El problema */}
       <section className="border-y-2 border-ink bg-ink text-bone">
