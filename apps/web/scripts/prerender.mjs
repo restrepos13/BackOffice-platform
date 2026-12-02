@@ -11,6 +11,7 @@
  *  dist/app.html              → la app vacía, para el panel y demás rutas
  *  dist/<ruta>.html           → soluciones, sectores, guías y legales
  *  dist/registro.html         → pantalla de entrada del registro ya dibujada (y su vista previa)
+ *  dist/404.html              → página 404 propia (Vercel la sirve con estado 404)
  *
  * Si el API no responde, la sección de planes se prerenderiza sin precios y el
  * navegador los pide al cargar: el build nunca depende del servidor.
@@ -172,6 +173,26 @@ for (const page of entry.SHELL_PAGES) {
   await writeFile(join(dist, `${page.path.slice(1)}.html`), html);
 }
 
+// 404.html: Vercel la sirve con estado 404 en cualquier dirección inexistente
+// (antes caía en la app vacía con 200, un «soft 404» para Google). Sin canónica
+// y con noindex; React la reutiliza sin importar la dirección (data-ssr="404").
+{
+  const nf = entry.NOT_FOUND;
+  const body = await render(entry.element(nf.sample, {}));
+  if (!body.includes('<h1') || !body.includes('Error 404')) throw new Error('[prerender] la página 404 salió vacía');
+  const start = template.indexOf(OG_START) + OG_START.length;
+  const end = template.indexOf(OG_END);
+  const head = [
+    `<title>${esc(nf.title)}</title>`,
+    `<meta name="description" content="${esc(nf.description)}" />`,
+    `<meta name="robots" content="noindex, follow" />`,
+  ].map((t) => `    ${t}`).join('\n');
+  let html = `${template.slice(0, start)}\n${head}\n    ${template.slice(end)}`;
+  html = html.replace('</head>', `    ${preloads(manifest, nf.module).join('\n    ')}\n  </head>`);
+  html = html.replace('<div id="root"></div>', `<div id="root" data-ssr="404">${body}</div>`);
+  await writeFile(join(dist, '404.html'), html);
+}
+
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -184,4 +205,4 @@ await writeFile(join(dist, 'sitemap.xml'), sitemap);
 await writeFile(join(dist, 'llms.txt'), entry.llmsTxt());
 
 if (!existsSync(join(dist, 'robots.txt'))) throw new Error('[prerender] falta robots.txt en public/');
-console.log(`[prerender] ${pages.length} páginas${plans ? ' con planes' : ' (planes en el navegador)'} · sitemap.xml · llms.txt`);
+console.log(`[prerender] ${pages.length} páginas${plans ? ' con planes' : ' (planes en el navegador)'} · 404.html · sitemap.xml · llms.txt`);

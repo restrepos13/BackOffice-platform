@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -81,7 +82,15 @@
       "destination": "/contacto.html"
     },
     {
-      "source": "/((?!assets/).*)",
+      "source": "/(app|platform|courier|dev|lab|print)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(app|platform|courier|dev|lab|print)/:path*",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(login|invitacion|recuperar|restablecer)",
       "destination": "/app.html"
     }
   ],
@@ -138,7 +147,7 @@
       ]
     },
     {
-      "source": "/(sitemap.xml|robots.txt|llms.txt|site.webmanifest|favicon.svg|favicon-48.png|apple-touch-icon.png|logo.png)",
+      "source": "/(sitemap.xml|robots.txt|llms.txt|site.webmanifest|favicon.ico|favicon.svg|favicon-48.png|apple-touch-icon.png|logo.png)",
       "headers": [
         {
           "key": "Cache-Control",

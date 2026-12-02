@@ -8,6 +8,7 @@ import { SITE_PAGE_PATHS } from './pages/public/site/paths';
 // El panel se descarga al entrar: la portada y las páginas públicas no lo cargan
 const AppShell = lazy(() => import('./layouts/AppShell'));
 const MarketingPage = lazy(() => import('./pages/public/site/MarketingPage'));
+const NotFound = lazy(() => import('./pages/public/NotFound'));
 const PlatformOverview = lazy(() => import('./pages/platform/Overview'));
 const Companies = lazy(() => import('./pages/platform/Companies'));
 const CompanyNew = lazy(() => import('./pages/platform/CompanyNew'));
@@ -228,7 +229,8 @@ export default function App() {
         <Route path="/app/team" element={<Team />} />
         <Route path="/app/settings" element={<CompanySettings />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Cualquier otra dirección: página 404 propia (Vercel la sirve como 404.html con estado 404) */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
   );

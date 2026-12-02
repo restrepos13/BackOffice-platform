@@ -5,6 +5,7 @@ import { CIUDAD, EMAIL, WA_NUMBER, WA_TEXT } from './pages/public/public-info';
 import { GUIDES, HOME, HOME_FAQ, PAGES, SECTORS, SOLUTIONS, type Faq } from './pages/public/site/content';
 import { SITE_NAME, SITE_URL, type SeoMeta } from './pages/public/site/seo';
 import type { PublicPlans } from './pages/public/Landing';
+import { NOT_FOUND_TITLE } from './pages/public/NotFound';
 
 export { SITE_URL };
 
@@ -129,6 +130,18 @@ export const SHELL_PAGES: ShellPage[] = [
     early: 'id="signup-contact"',
   },
 ];
+
+/**
+ * Página 404 propia: Vercel sirve dist/404.html con estado 404 para cualquier
+ * dirección que no tenga página ni ruta de la app (vercel.json). No se indexa
+ * ni va al sitemap. La ruta de ejemplo cae en el comodín de App.
+ */
+export const NOT_FOUND = {
+  sample: '/__pagina-inexistente',
+  title: NOT_FOUND_TITLE,
+  description: 'La página que buscas no existe en BackOffice. Vuelve al inicio o revisa nuestras soluciones de automatización de WhatsApp y procesos.',
+  module: 'src/pages/public/NotFound.tsx',
+};
 
 /** Todas las páginas que se escriben como HTML al compilar. */
 export function pages(plans?: PublicPlans): PrerenderPage[] {

@@ -25,7 +25,8 @@ const app = (
 // panel, así que ahí se descarta el HTML y se dibuja de cero.
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
 const prerendered = container.dataset.ssr;
-if (prerendered && prerendered === path && !(path === '/' && getToken())) {
+// 404.html (data-ssr="404") se sirve en cualquier dirección inexistente: también se reutiliza
+if (prerendered && (prerendered === path || prerendered === '404') && !(path === '/' && getToken())) {
   try {
     const raw = document.getElementById(SSR_DATA_ID)?.textContent;
     const data: SsrData = raw ? JSON.parse(raw) : {};

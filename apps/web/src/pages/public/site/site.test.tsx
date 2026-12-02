@@ -10,6 +10,7 @@ import { estimateSavings } from './SavingsCalculator';
 import { SHELL_PAGES, pages } from '../../../entry-prerender';
 import MarketingPage from './MarketingPage';
 import Landing from '../Landing';
+import NotFound from '../NotFound';
 
 const vercel = JSON.parse(readFileSync(resolve(__dirname, '../../../../vercel.json'), 'utf8')) as { rewrites: Array<{ source: string; destination: string }> };
 
@@ -33,16 +34,32 @@ describe('páginas públicas para buscadores', () => {
     expect([...SITE_PAGE_PATHS].sort()).toEqual(PAGES.map((p) => p.path).sort());
   });
 
-  it('Vercel sirve cada página prerenderizada y deja el resto a la app vacía', () => {
+  it('Vercel sirve cada página prerenderizada', () => {
     const idx = (s: string) => vercel.rewrites.findIndex((r) => r.source === s);
-    const catchAll = vercel.rewrites[vercel.rewrites.length - 1];
-    expect(catchAll.destination).toBe('/app.html');
     for (const p of pages().filter((p) => p.path !== '/')) {
       const i = idx(p.path);
       expect(i, p.path).toBeGreaterThanOrEqual(0);
       expect(vercel.rewrites[i].destination).toBe(`${p.path}.html`);
-      expect(i).toBeLessThan(vercel.rewrites.length - 1);
     }
+  });
+
+  it('sin comodín: solo las rutas de la app van a app.html y lo demás es 404 de verdad', () => {
+    // Antes todo caía en app.html con 200 («soft 404»). Ahora Vercel sirve 404.html con estado 404.
+    expect(vercel.rewrites.some((r) => /\(\?!|\.\*\)?$|^\/:path\*$/.test(r.source) && r.destination === '/app.html')).toBe(false);
+    const toRegex = (source: string) =>
+      new RegExp(`^${source.replace(/\/:path\*$/, '(?:/.*)?').replace(/:([a-z]+)\*/gi, '.*')}$`);
+    const spa = vercel.rewrites.filter((r) => r.destination === '/app.html').map((r) => toRegex(r.source));
+    const matches = (path: string) => spa.some((re) => re.test(path));
+    // Cada ruta de App que no tiene página propia ni pasa por el API debe llegar a la app
+    const app = readFileSync(resolve(__dirname, '../../../App.tsx'), 'utf8');
+    const routes = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
+    const own = new Set(['/', '*', ...pages().map((p) => p.path), ...SHELL_PAGES.map((p) => p.path)]);
+    const viaApi = ['/m/', '/t/'];
+    for (const r of routes.filter((r) => !own.has(r) && !viaApi.some((x) => r.startsWith(x)))) {
+      expect(matches(r.replace(/:[a-z]+/gi, 'x')), r).toBe(true);
+    }
+    // Y lo inventado no
+    for (const fake of ['/esto-no-existe', '/application', '/wp-admin', '/sectores/otro']) expect(matches(fake), fake).toBe(false);
   });
 
   it('/registro sale de Vercel como HTML fijo y nunca pasa por el API (que se duerme)', () => {
@@ -114,5 +131,15 @@ describe('render de las páginas públicas', () => {
     // Sin respuesta del API, los planes muestran un texto en vez de quedar vacíos
     expect(screen.getByText(/Planes mensuales según cuántos números/)).toBeTruthy();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('página 404', () => {
+  it('dice que no existe, ofrece salidas y no se indexa', () => {
+    mount('/no-existe', <NotFound />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/no existe/i);
+    expect(screen.getAllByRole('link', { name: /Ir al inicio/i })[0].getAttribute('href')).toBe('/');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, follow');
+    expect(document.title).toMatch(/no encontrada/i);
   });
 });
