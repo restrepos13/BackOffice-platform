@@ -461,8 +461,8 @@ main#contenido > * {
   padding: 6px 10px;
   box-shadow: 3px 3px 0 0 rgba(31, 122, 61, 0.9);
 }
-.sw-status-work { animation: sw-out 0.25s linear 3.1s both; }
-.sw-status-done { background: var(--color-paper) !important; color: var(--color-ink) !important; animation: sw-in 0.25s linear 3.1s both; }
+.sw-status-work { animation: sw-out 0.25s linear 3.3s both; }
+.sw-status-done { background: var(--color-paper) !important; color: var(--color-ink) !important; animation: sw-in 0.25s linear 3.3s both; }
 .sw-dot {
   width: 7px;
   height: 7px;

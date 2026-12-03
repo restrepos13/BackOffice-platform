@@ -84,7 +84,9 @@ function ChatMock({ swarm = false }: { swarm?: boolean }) {
     { text: 'Hola, ¿tienen domicilio a Laureles? ¿Cuánto vale la hamburguesa doble?' },
     { me: true, text: 'Hola. Sí, llegamos a Laureles en 35 a 45 minutos. La doble cuesta $28.000 y el domicilio $5.000. ¿Te la preparo?' },
     { text: 'Sí, una doble sin cebolla. Pago con transferencia.' },
-    { me: true, text: 'Listo: 1 doble sin cebolla + domicilio = $33.000. Te dejo los datos para la transferencia y el link para seguir tu pedido.', tag: 'Pedido creado · enviado a cocina' },
+    { me: true, text: 'Listo: 1 doble sin cebolla + domicilio = $33.000. Te dejo los datos para la transferencia; mándame el comprobante por aquí.', tag: 'Pedido creado · pago pendiente' },
+    { text: 'Ya pagué, te mando el comprobante.' },
+    { me: true, text: 'Recibido. Apenas el negocio confirme el pago, tu pedido entra a cocina. Te aviso por aquí.', tag: 'Comprobante leído · lo confirma el negocio' },
   ];
   return (
     <figure className="relative mx-auto w-full max-w-sm">
@@ -101,10 +103,10 @@ function ChatMock({ swarm = false }: { swarm?: boolean }) {
             <div
               key={m.text}
               className={`flex flex-col ${m.me ? 'items-end' : 'items-start'} ${swarm ? 'sw-pop' : ''}`}
-              style={swarm ? ({ '--pd': `${1.55 + i * 0.36}s` } as CSSProperties) : undefined}
+              style={swarm ? ({ '--pd': `${1.55 + i * 0.28}s` } as CSSProperties) : undefined}
             >
               <p className={`max-w-[85%] border-2 border-ink px-3 py-2 text-[13px] leading-snug ${m.me ? 'bg-ok-soft' : 'bg-paper'}`}>{m.text}</p>
-              {m.tag && <span style={swarm ? ({ '--pd': '2.95s' } as CSSProperties) : undefined} className={`${swarm ? 'sw-stamp ' : ''}mt-1.5 inline-flex items-center gap-1 bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-bone`}><Check size={11} /> {m.tag}</span>}
+              {m.tag && <span style={swarm ? ({ '--pd': `${1.8 + i * 0.28}s` } as CSSProperties) : undefined} className={`${swarm ? 'sw-stamp ' : ''}mt-1.5 inline-flex items-center gap-1 bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-bone`}><Check size={11} /> {m.tag}</span>}
             </div>
           ))}
         </div>
